@@ -27,9 +27,9 @@ Actions affect your oil supply, fatigue, and the likelihood of ships surviving t
 
 Weather is randomly generated each night. Three weather conditions are possible:
 
-- **Clear:** 1% base shipwreck risk.
-- **Cloudy:** 5% base shipwreck risk.
-- **Stormy:** 18% base shipwreck risk.
+- **Clear:** 2% base shipwreck risk.
+- **Cloudy:** 8% base shipwreck risk.
+- **Stormy:** 25% base shipwreck risk.
 
 Storms become increasingly likely as the 30-night challenge progresses. Ship traffic also depends on the weather.
 
@@ -54,9 +54,9 @@ A supply boat arrives every 10th night, provided no ships wrecked during that ni
 
 Between 0 and 3 ships may approach each night, depending on weather:
 
-- **Clear:** 1–3 ships.
-- **Cloudy:** 0–2 ships.
-- **Stormy:** 0–1 ship.
+- **Clear:** 2–4 ships.
+- **Cloudy:** 1–3 ships.
+- **Stormy:** 1–2 ship.
 
 Each approaching ship has an independent chance of wrecking, determined by the current shipwreck risk.
 
