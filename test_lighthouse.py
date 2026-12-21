@@ -1,5 +1,7 @@
 import unittest
-from lighthouse import LighthouseGame, Weather
+from unittest.mock import patch
+
+from lighthouse import LighthouseGame, Weather, Event
 from config import *
 
 class TestLighthouseGame(unittest.TestCase):
@@ -78,6 +80,99 @@ class TestLighthouseGame(unittest.TestCase):
         self.assertEqual(obj.ships_wrecked, 3)
         self.assertEqual(obj.ships_saved_tonight, 0)
         self.assertEqual(obj.ships_wrecked_tonight, 0)
+
+    def test_event_generation_event(self):
+        obj = LighthouseGame()
+
+        with patch("lighthouse.random.random", return_value=0.2):
+            event = obj.generate_event()
+
+        self.assertIsInstance(event, Event)
+
+    def test_event_generation_no_event(self):
+        obj = LighthouseGame()
+
+        with patch("lighthouse.random.random", return_value=0.5):
+            event = obj.generate_event()
+
+        self.assertIsNone(event)
+
+    def test_fog_bank_event(self):
+        obj = LighthouseGame()
+        obj.event = Event.FOG_BANK
+        obj.ship_wreck_risk = 0.02
+
+        obj.apply_event()
+
+        self.assertAlmostEqual(obj.ship_wreck_risk, 0.02 * FOG_BANK_RISK_MULTIPLIER)
+
+    def test_calm_seas(self):
+        obj = LighthouseGame()
+        obj.event = Event.CALM_SEAS
+        obj.ship_wreck_risk = 0.02
+
+        obj.apply_event()
+
+        self.assertAlmostEqual(obj.ship_wreck_risk, 0.02 * CALM_SEAS_RISK_MULTIPLIER)
+
+    def test_supply_cache_event(self):
+        obj = LighthouseGame()
+        obj.event = Event.SUPPLY_CACHE
+        obj.oil = 50
+
+        obj.apply_event()
+
+        self.assertEqual(obj.oil, 50 + SUPPLY_CACHE_OIL_BONUS)
+
+    def test_supply_cache_oil_cap(self):
+        obj = LighthouseGame()
+        obj.event = Event.SUPPLY_CACHE
+        obj.oil = 95
+
+        obj.apply_event()
+
+        self.assertEqual(obj.oil, 100)
+
+    def test_lamp_trouble_oil_fix(self):
+        obj = LighthouseGame()
+        obj.event = Event.LAMP_TROUBLE
+        obj.oil = 15
+
+        obj.apply_event()
+
+        self.assertEqual(obj.oil, 5)
+
+    def test_lamp_trouble_insufficient_oil(self):
+        obj = LighthouseGame()
+        obj.event = Event.LAMP_TROUBLE
+        obj.ship_wreck_risk = 0.02
+        obj.oil = 8
+
+        obj.apply_event()
+
+        self.assertEqual(obj.ship_wreck_risk, 0.02 * LAMP_TROUBLE_RISK_MULTIPLIER)
+        self.assertEqual(obj.oil, 8)
+
+    def test_stranded_sailor_event(self):
+        obj = LighthouseGame()
+        obj.event = Event.STRANDED_SAILOR
+        obj.ships_saved_tonight = 2
+        obj.fatigue = 30
+
+        obj.apply_event()
+
+        self.assertEqual(obj.ships_saved_tonight, 3)
+        self.assertEqual(obj.fatigue, 30 + STRANDED_SAILOR_FATIGUE_COST)
+
+    def test_quiet_night_event(self):
+        obj = LighthouseGame()
+        obj.event = Event.QUIET_NIGHT
+        obj.fatigue = 40
+
+        obj.apply_event()
+
+        self.assertEqual(obj.fatigue, 40 - QUIET_NIGHT_FATIGUE_RECOVERY)
+
 
 if __name__ == "__main__":
     unittest.main()

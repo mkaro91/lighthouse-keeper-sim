@@ -18,7 +18,7 @@ Each night, you must choose one action:
 |---|---:|---:|---:|
 | Bright Lamp | 8 | +12 | ×0.25 |
 | Normal Watch | 5 | +8 | No change |
-| Dim Lamp & Rest | 5 | -25 | ×2.5 |
+| Dim Lamp & Rest | 5 | -20 | ×2.5 |
 | Signal Ships | 4 | +15 | ×0.1 |
 
 Actions affect your oil supply, fatigue, and the likelihood of ships surviving the night.
@@ -52,13 +52,30 @@ A supply boat arrives every 10th night, provided no ships wrecked during that ni
 
 ### Ship Traffic
 
-Between 0 and 3 ships may approach each night, depending on weather:
+Between 1 and 4 ships may approach each night, depending on weather:
 
 - **Clear:** 2–4 ships.
 - **Cloudy:** 1–3 ships.
-- **Stormy:** 1–2 ship.
+- **Stormy:** 1–2 ships.
 
 Each approaching ship has an independent chance of wrecking, determined by the current shipwreck risk.
+
+### Random Events
+
+Beginning on night 4, there is a 30% chance of a random event occurring each night.
+
+Events are generated when a new night begins and their effects are applied before the player chooses an action.
+
+Six events are possible:
+
+| Event | Effect |
+|---|---|
+| Fog Bank | Increases shipwreck risk by 1.5× for the night. |
+| Calm Seas | Reduces shipwreck risk by 0.5× for the night. |
+| Supply Cache | Provides 15 additional oil. |
+| Lamp Trouble | Costs 10 oil to fix. If insufficient oil is available, shipwreck risk increases by 1.5×. |
+| Stranded Sailor | Rescuing a sailor adds 1 ship saved but increases fatigue by 10. |
+| Quiet Night | Reduces fatigue by 10. |
 
 ### Victory & Defeat
 
@@ -103,3 +120,5 @@ The tests cover:
 - Weather-based shipwreck risk.
 - High-fatigue risk multipliers.
 - Nightly statistics and lifetime totals.
+- Random event generation.
+- All six event effects.
