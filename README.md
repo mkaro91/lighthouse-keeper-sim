@@ -18,7 +18,7 @@ Each night, you must choose one action:
 |---|---:|---:|---:|
 | Bright Lamp | 8 | +12 | ×0.25 |
 | Normal Watch | 5 | +8 | No change |
-| Dim Lamp & Rest | 2 | -25 | ×2.5 |
+| Dim Lamp & Rest | 5 | -25 | ×2.5 |
 | Signal Ships | 4 | +15 | ×0.1 |
 
 Actions affect your oil supply, fatigue, and the likelihood of ships surviving the night.
