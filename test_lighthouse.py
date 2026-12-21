@@ -1,5 +1,6 @@
 import unittest
 from lighthouse import LighthouseGame, Weather
+from config import *
 
 class TestLighthouseGame(unittest.TestCase):
     # Fatigue should never drop below zero
@@ -18,42 +19,42 @@ class TestLighthouseGame(unittest.TestCase):
 
         self.assertEqual(obj.fatigue, 100)
 
-    # Clear weather should have a ship wreck risk of 0.01
+    # Clear weather should have a ship wreck risk of 0.02
     def test_ship_wreck_risk_in_clear_weather(self):
         obj = LighthouseGame()
         obj.weather = Weather.CLEAR
 
-        self.assertEqual(obj.calculate_wreck_risk(), 0.01)
+        self.assertEqual(obj.calculate_wreck_risk(), CLEAR_WRECK_RISK)
 
-    # Cloudy weather should have a ship wreck risk of 0.05
+    # Cloudy weather should have a ship wreck risk of 0.08
     def test_ship_wreck_risk_in_cloudy_weather(self):
         obj = LighthouseGame()
         obj.weather = Weather.CLOUDY
 
-        self.assertEqual(obj.calculate_wreck_risk(), 0.05)
+        self.assertEqual(obj.calculate_wreck_risk(), CLOUDY_WRECK_RISK)
 
-    # Stormy weather should have a ship wreck risk of 0.18
+    # Stormy weather should have a ship wreck risk of 0.25
     def test_ship_wreck_risk_in_stormy_weather(self):
         obj = LighthouseGame()
         obj.weather = Weather.STORMY
 
-        self.assertEqual(obj.calculate_wreck_risk(), 0.18)
+        self.assertEqual(obj.calculate_wreck_risk(), STORMY_WRECK_RISK)
 
-    # Clear weather with high fatigue should have a ship wreck risk of 0.01 * 1.5
+    # Clear weather with high fatigue should have a ship wreck risk of 0.02 * 1.5
     def test_ship_wreck_risk_in_clear_weather_high_fatigue(self):
         obj = LighthouseGame()
         obj.weather = Weather.CLEAR
         obj.fatigue = 80
 
-        self.assertAlmostEqual(obj.calculate_wreck_risk(), 0.01 * 1.5)
+        self.assertAlmostEqual(obj.calculate_wreck_risk(), CLEAR_WRECK_RISK * HIGH_FATIGUE_RISK_MULTIPLIER)
 
-    # Cloudy weather with high fatigue should have a ship wreck risk of 0.05 * 1.5
+    # Cloudy weather with high fatigue should have a ship wreck risk of 0.08 * 1.5
     def test_ship_wreck_risk_in_cloudy_weather_high_fatigue(self):
         obj = LighthouseGame()
         obj.weather = Weather.CLOUDY
         obj.fatigue = 80
 
-        self.assertAlmostEqual(obj.calculate_wreck_risk(), 0.05 * 1.5)
+        self.assertAlmostEqual(obj.calculate_wreck_risk(), CLOUDY_WRECK_RISK * HIGH_FATIGUE_RISK_MULTIPLIER)
 
     # Stormy weather with high fatigue should have a ship wreck risk of 0.18 * 1.5
     def test_ship_wreck_risk_in_stormy_weather_high_fatigue(self):
@@ -61,7 +62,7 @@ class TestLighthouseGame(unittest.TestCase):
         obj.weather = Weather.STORMY
         obj.fatigue = 80
 
-        self.assertAlmostEqual(obj.calculate_wreck_risk(), 0.18 * 1.5)
+        self.assertAlmostEqual(obj.calculate_wreck_risk(), STORMY_WRECK_RISK * HIGH_FATIGUE_RISK_MULTIPLIER)
 
     # Clearing night stats should add night stats to total stats and preserve total stats while clearing night stats
     def test_clearing_night_stats(self):

@@ -2,6 +2,8 @@ import random
 
 from enum import Enum
 
+from config import *
+
 class Weather(Enum):
     CLEAR = "clear"
     CLOUDY = "cloudy"
@@ -51,20 +53,20 @@ class LighthouseGame:
 
         # Number of potential ships is determined by weather - fewer ships in stormy weather
         match self.weather:
-            case Weather.CLEAR: return random.randint(1, 3)
-            case Weather.CLOUDY: return random.randint(0, 2)
-            case Weather.STORMY: return random.randint(0, 1)
+            case Weather.CLEAR: return random.randint(2, 4)
+            case Weather.CLOUDY: return random.randint(1, 3)
+            case Weather.STORMY: return random.randint(1, 2)
 
     # -------------------------------- Calculators ------------------------------- #
     def calculate_wreck_risk(self):
         match self.weather:
-            case Weather.CLEAR: wreck_risk = 0.01
-            case Weather.CLOUDY: wreck_risk = 0.05
-            case Weather.STORMY: wreck_risk = 0.18
+            case Weather.CLEAR: wreck_risk = CLEAR_WRECK_RISK
+            case Weather.CLOUDY: wreck_risk = CLOUDY_WRECK_RISK
+            case Weather.STORMY: wreck_risk = STORMY_WRECK_RISK
 
         # Fatigue over 70 is considered high and multiplies risk by 1.5x
-        if self.fatigue > 70:
-            wreck_risk *= 1.5
+        if self.fatigue > HIGH_FATIGUE_THRESHOLD:
+            wreck_risk *= HIGH_FATIGUE_RISK_MULTIPLIER
 
         return wreck_risk
 
@@ -86,63 +88,79 @@ class LighthouseGame:
         self.ship_wreck_risk = self.calculate_wreck_risk()
 
     def delivery_boat(self):
+        # Delivery boat only attempts deliver every 10 nights
         if not self.night % 10 == 0: return False, "No sign of the delivery boat."
+
+        # Delivery boat can only deliver if not ship wrecks occured that night
         if self.ships_wrecked_tonight != 0: return False, "Delivery boat was ship wrecked."
 
-        self.oil = min(100, self.oil + 40)
-        return True, "Delivery boat brought 40 oil."
+        self.oil = min(100, self.oil + DELIVERY_OIL_BONUS)
+        return True, f"Delivery boat brought {DELIVERY_OIL_BONUS} oil."
 
     # ------------------------------ Player Actions ------------------------------ #
     def bright_lamp(self):
-        if self.oil < 8: return False, "You don't have enough oil."
+        required_oil = 8
+        fatigue_penalty = 12
 
-        self.oil -= 8
-        self._adjust_fatigue(12)
+        if self.oil < required_oil: return False, "You don't have enough oil."
 
-        self.ship_wreck_risk *= 0.25
+        self.oil -= required_oil
+        self._adjust_fatigue(fatigue_penalty)
+
+        self.ship_wreck_risk *= BRIGHT_LAMP_RISK_MULTIPLIER
         return True, "You brighten the lamp."
 
     def normal_watch(self):
-        if self.oil < 5: return False, "You don't have enough oil."
+        required_oil = 5
+        fatigue_penalty = 8
 
-        self.oil -= 5
-        self._adjust_fatigue(8)
+        if self.oil < required_oil: return False, "You don't have enough oil."
+
+        self.oil -= required_oil
+        self._adjust_fatigue(fatigue_penalty)
         return True, "You run a normal watch."
 
     def dim_lamp(self):
-        if self.oil < 2: return False, "You don't have enough oil."
+        required_oil = 5
+        
+        if self.oil < required_oil: return False, "You don't have enough oil."
 
-        self.ship_wreck_risk *= 2.5
-        self.oil -= 2
-        self._adjust_fatigue(-25)
+        self.oil -= required_oil
+        self._adjust_fatigue(-REST_RECOVERY)
+
+        self.ship_wreck_risk *= DIM_LAMP_RISK_MULTIPLIER
         return True, "You dimmed the lamp and took a rest."
 
     def signal_ships(self):
-        if self.oil < 4: return False, "You don't have enough oil."
+        required_oil = 4
+        fatigue_penalty = 15
 
-        self.ship_wreck_risk *= 0.1
-        self.oil -= 4
-        self._adjust_fatigue(15)
+        if self.oil < required_oil: return False, "You don't have enough oil."
+
+        self.oil -= required_oil
+        self._adjust_fatigue(fatigue_penalty)
+
+        self.ship_wreck_risk *= SIGNAL_SHIPS_RISK_MULTIPLIER
         return True, "You signaled the ships."
 
 
     # ----------------------------- Display Functions ---------------------------- #
-    def display_night_information(self):
+    def display_night_information(self, border_length=40):
         """ Display night information """
-        print("\n" + "=" * 40)
-        print("LIGHTHOUSE KEEPER SIMULATOR".center(40))
-        print("=" * 40)
+        print("\n" + "=" * border_length)
+        print("LIGHTHOUSE KEEPER SIMULATOR".center(border_length))
+        print("=" * border_length)
     
         print(f"\nNight: {self.night}/30")
         print("Weather:", self.weather.value.title())
         print("Ships Approaching:", self.ships_approaching)
     
-        print("\n" + "-" * 40)
+        print("\n" + "-" * border_length)
         print("Oil:", self.oil)
         print("Fatigue:", self.fatigue)
         print("Ships Saved:", self.ships_saved)
         print("Ships Wrecked:", self.ships_wrecked)
-        print("-" * 40)
+        print("-" * border_length)
     
 def main():
     game = LighthouseGame()
