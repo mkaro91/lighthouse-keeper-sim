@@ -1,124 +1,111 @@
 # Lighthouse Keeper Simulator
 
-A Python terminal-based survival simulation where you play as a lighthouse keeper responsible for guiding ships safely through dangerous waters.
+A Python terminal-based survival simulation where you take on the role of a lighthouse keeper. Your job is to guide ships safely through dangerous waters, manage your oil supply, control your fatigue, and survive 30 nights.
 
-## Objective
+## Features
 
-Survive 30 nights while managing your oil supply, fatigue, and the safety of passing ships.
+- **Dynamic Weather:** Clear, cloudy, and stormy conditions influence ship traffic and wreck risk.
+- **Resource Management:** Manage your oil supply and fatigue throughout the 30-night shift.
+- **Player Actions:** Choose how to operate the lighthouse each night.
+- **Random Events:** Unexpected events can help or hinder your progress.
+- **Ship Tracking:** Track ships saved and wrecked, both nightly and over the entire shift.
+- **Sailor Rescues:** Rescue stranded sailors and earn additional points.
+- **Delivery Boat:** Receive additional oil every 10 nights if no ships were wrecked that night.
+- **Scoring System:** Your final score rewards ships saved and sailors rescued while penalizing shipwrecks.
 
-Every decision has consequences. Use too much oil and your lamp goes out. Work too hard and fatigue will eventually overcome you. Make the wrong decisions during dangerous weather and ships may be lost.
+## Gameplay
 
-## Game Mechanics
+Your objective is to survive 30 nights as a lighthouse keeper.
+
+Each night, you receive information about the weather, approaching ships, your resources, and any random event. You must then choose how to operate the lighthouse.
 
 ### Player Actions
 
-Each night, you must choose one action:
-
-| Action | Oil Cost | Fatigue Change | Wreck Risk |
+| Action | Oil Cost | Fatigue | Wreck Risk |
 |---|---:|---:|---:|
 | Bright Lamp | 8 | +12 | ×0.25 |
 | Normal Watch | 5 | +8 | No change |
 | Dim Lamp & Rest | 5 | -20 | ×2.5 |
 | Signal Ships | 4 | +15 | ×0.1 |
 
-Actions affect your oil supply, fatigue, and the likelihood of ships surviving the night.
+Fatigue cannot fall below 0 or exceed 100.
 
-### Weather System
+### Weather Conditions
 
-Weather is randomly generated each night. Three weather conditions are possible:
+Weather determines the base shipwreck risk and the number of ships approaching each night.
 
-- **Clear:** 2% base shipwreck risk.
-- **Cloudy:** 8% base shipwreck risk.
-- **Stormy:** 25% base shipwreck risk.
+| Weather | Base Wreck Risk | Ships Approaching |
+|---|---:|---:|
+| Clear | 2% | 2–4 |
+| Cloudy | 8% | 1–3 |
+| Stormy | 25% | 1–2 |
 
-Storms become increasingly likely as the 30-night challenge progresses. Ship traffic also depends on the weather.
+Storms become more likely as the 30-night shift progresses.
 
-### Fatigue System
-
-Fatigue increases when performing demanding actions and decreases when resting.
-
-- Fatigue cannot fall below 0.
-- Fatigue cannot exceed 100.
-- Fatigue above 70 increases shipwreck risk by 1.5×.
-- Reaching 100 fatigue results in game over.
-
-### Oil Supply
-
-Oil is consumed when performing actions.
-
-If your oil reaches 0, the lighthouse lamp goes out and the game ends.
-
-A supply boat arrives every 10th night, provided no ships wrecked during that night. Successful deliveries restore 40 oil, up to a maximum of 100.
-
-### Ship Traffic
-
-Between 1 and 4 ships may approach each night, depending on weather:
-
-- **Clear:** 2–4 ships.
-- **Cloudy:** 1–3 ships.
-- **Stormy:** 1–2 ships.
-
-Each approaching ship has an independent chance of wrecking, determined by the current shipwreck risk.
+If fatigue exceeds 70, shipwreck risk is multiplied by 1.5.
 
 ### Random Events
 
-Beginning on night 4, there is a 30% chance of a random event occurring each night.
-
-Events are generated when a new night begins and their effects are applied before the player chooses an action.
-
-Six events are possible:
+Starting on night 4, there is a 30% chance of a random event occurring each night. Events are generated when a new night begins and take effect before you choose your action.
 
 | Event | Effect |
 |---|---|
-| Fog Bank | Increases shipwreck risk by 1.5× for the night. |
-| Calm Seas | Reduces shipwreck risk by 0.5× for the night. |
-| Supply Cache | Provides 15 additional oil. |
-| Lamp Trouble | Costs 10 oil to fix. If insufficient oil is available, shipwreck risk increases by 1.5×. |
-| Stranded Sailor | Rescuing a sailor adds 1 ship saved but increases fatigue by 10. |
-| Quiet Night | Reduces fatigue by 10. |
+| Fog Bank | Shipwreck risk increases by 1.5×. |
+| Calm Seas | Shipwreck risk decreases by 0.5×. |
+| Supply Cache | Gain 15 oil. |
+| Lamp Trouble | Lose 10 oil if you have enough available; otherwise, shipwreck risk increases by 1.5×. |
+| Stranded Sailor | Rescue a sailor, gain 1 sailor saved, and receive 10 fatigue. |
+| Quiet Night | Recover 10 fatigue. |
 
-### Victory & Defeat
+### Oil Deliveries
+
+A delivery boat attempts to reach the lighthouse every 10 nights.
+
+- The delivery boat brings 40 oil.
+- The delivery is only successful if no ships were wrecked that night.
+- Oil cannot exceed 100.
+
+## Winning and Losing
 
 **Victory:** Survive all 30 nights.
 
-**Defeat:** Reach 100 fatigue or run out of oil.
+**Game Over:**
+- Fatigue reaches 100.
+- Oil reaches 0.
 
-Your final score is calculated using:
+## Final Score
 
-`Final Score = Ships Saved - (3 × Ships Wrecked)`
+At the end of the shift, your performance is calculated using:
 
-## Installation & Running
+`Final Score = Ships Saved - (3 × Ships Wrecked) + (5 × Sailors Saved)`
+
+Your score rewards successful ship guidance and sailor rescues while penalizing shipwrecks.
+
+## Installation
 
 ### Requirements
+- Python 3.10 or newer
+- No external dependencies required
 
-- Python 3.10 or newer.
-- No external dependencies required.
-
-### Running the Game
-
-1. Clone or download the project.
-2. Open a terminal in the project directory.
-3. Run the following command:
+### Run the Game
 
 ```bash
 python lighthouse.py
 ```
 
-### Running Tests
+## Running Tests
 
-The project includes automated unit tests using Python's built-in `unittest` framework.
-
-Run the complete test suite with:
+Run the unit tests with:
 
 ```bash
 python -m unittest -v
 ```
 
-The tests cover:
+The test suite covers fatigue boundaries, weather-based wreck risk, high-fatigue risk adjustments, nightly statistics, event generation, and event effects.
 
-- Fatigue boundaries.
-- Weather-based shipwreck risk.
-- High-fatigue risk multipliers.
-- Nightly statistics and lifetime totals.
-- Random event generation.
-- All six event effects.
+## Project Files
+
+- `lighthouse.py` - Game logic, player actions, events, and gameplay.
+- `config.py` - Game balance constants and configuration.
+- `test_lighthouse.py` - Unit tests.
+- `README.md` - Project documentation.

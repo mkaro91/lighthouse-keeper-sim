@@ -73,13 +73,17 @@ class TestLighthouseGame(unittest.TestCase):
         obj.ships_saved_tonight = 3
         obj.ships_wrecked = 2
         obj.ships_wrecked_tonight = 1
+        obj.sailors_saved = 0
+        obj.sailors_saved_tonight = 2
 
         obj._clear_night_stats()
 
         self.assertEqual(obj.ships_saved, 13)
         self.assertEqual(obj.ships_wrecked, 3)
+        self.assertEqual(obj.sailors_saved, 2)
         self.assertEqual(obj.ships_saved_tonight, 0)
         self.assertEqual(obj.ships_wrecked_tonight, 0)
+        self.assertEqual(obj.sailors_saved_tonight, 0)
 
     def test_event_generation_event(self):
         obj = LighthouseGame()
@@ -156,12 +160,12 @@ class TestLighthouseGame(unittest.TestCase):
     def test_stranded_sailor_event(self):
         obj = LighthouseGame()
         obj.event = Event.STRANDED_SAILOR
-        obj.ships_saved_tonight = 2
+        obj.sailors_saved_tonight = 0
         obj.fatigue = 30
 
         obj.apply_event()
 
-        self.assertEqual(obj.ships_saved_tonight, 3)
+        self.assertEqual(obj.sailors_saved_tonight, 1)
         self.assertEqual(obj.fatigue, 30 + STRANDED_SAILOR_FATIGUE_COST)
 
     def test_quiet_night_event(self):
