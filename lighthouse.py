@@ -464,7 +464,12 @@ class LighthouseGame:
                 subprocess.run(clear_command, shell=True)
                 break
 
-            # End Game - Win
+            # End Game
+            
+            # Player Quit
+            if choice == "0": 
+                break
+            
             # Player completed 30 nights within hitting a failure condition
             if self.night_limit_reached():
                 self.stats.calculate_final_score()
