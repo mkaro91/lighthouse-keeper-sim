@@ -203,7 +203,7 @@ class EventManager:
                     case "1": 
                         print("You receive the distress call and spring into action launching a daring rescue.")
                         print("-10 oil")
-                        print("+10 fatigue")
+                        print("+8 fatigue")
                         print("+2 sailors saved")
                         print("0.5x ship wreck risk")
                     case "2":

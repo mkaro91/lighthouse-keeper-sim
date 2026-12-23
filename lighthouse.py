@@ -397,70 +397,72 @@ class LighthouseGame:
                 self.apply_choice_event(choice)
                 self.event_manager.display_choice_event_result(choice)
 
-            # Display Menu
-            print("\nWhat will you do tonight?")
+            while True:
+                # Display Menu
+                print("\nWhat will you do tonight?")
 
-            print("\n1. Bright Lamp")
-            print("2. Normal Watch")
-            print("3. Dim Light and Rest")
-            print("4. Signal Ships")
-            print("0. Quit")
+                print("\n1. Bright Lamp")
+                print("2. Normal Watch")
+                print("3. Dim Light and Rest")
+                print("4. Signal Ships")
+                print("0. Quit")
 
-            # Collect and Run Choice
-            choice = input("\n> ").strip()
+                # Collect and Run Choice
+                choice = input("\n> ").strip()
 
-            match choice:
-                case "0": break
+                match choice:
+                    case "0": break
 
-                # Bright Lamp
-                case "1":
-                    if not self._successful_action(self.bright_lamp): continue
+                    # Bright Lamp
+                    case "1":
+                        if not self._successful_action(self.bright_lamp): continue
 
-                # Normal Watch
-                case "2":
-                    if not self._successful_action(self.normal_watch): continue
+                    # Normal Watch
+                    case "2":
+                        if not self._successful_action(self.normal_watch): continue
 
-                # Dim Light and Rest
-                case "3":
-                    if not self._successful_action(self.dim_lamp): continue
+                    # Dim Light and Rest
+                    case "3":
+                        if not self._successful_action(self.dim_lamp): continue
 
-                # Signal Ships
-                case "4":
-                    if not self._successful_action(self.signal_ships): continue
+                    # Signal Ships
+                    case "4":
+                        if not self._successful_action(self.signal_ships): continue
 
-                # Invalid
-                case _:
-                    print("\nInvalid Selection.")
-                    continue
+                    # Invalid
+                    case _:
+                        print("\nInvalid Selection.")
+                        continue
 
-            # Losing Condition - Fatigue hits 100
-            if self.too_tired():
-                self.game_over("You collapsed from fatigue.")
+                # Losing Condition - Fatigue hits 100
+                if self.too_tired():
+                    self.game_over("You collapsed from fatigue.")
+                    break
+
+                # Losing Condition - Run Out of Oil
+                if self.out_of_oil():
+                    self.game_over("You have run out of oil and the lamp has gone out.")
+                    break
+
+                # Loops through each ship generating a random roll between 0 and 1
+                # Compares it to ship wreck risk and updates ships saved or ships wrecked
+                self.run_night()
+                delivery, msg = self.delivery_boat()
+
+                # If a delivery ship arrives player can select an upgrade
+                # Upgrades are free but limited to 2 maximum per game
+                # If the delivery ship doesn't arrive due to ship wreck no upgrade is available
+                if delivery:
+                    upgrade = self.upgrades.choose_upgrade()
+                    self.upgrades.apply_upgrade(upgrade=upgrade, resources=self.resources)
+
+                # Advance Night
+                self.advance_night(msg)
+
+                # Pause for player confirmation before continuing
+                input("")
+                subprocess.run(clear_command, shell=True)
                 break
-
-            # Losing Condition - Run Out of Oil
-            if self.out_of_oil():
-                self.game_over("You have run out of oil and the lamp has gone out.")
-                break
-
-            # Loops through each ship generating a random roll between 0 and 1
-            # Compares it to ship wreck risk and updates ships saved or ships wrecked
-            self.run_night()
-            delivery, msg = self.delivery_boat()
-
-            # If a delivery ship arrives player can select an upgrade
-            # Upgrades are free but limited to 2 maximum per game
-            # If the delivery ship doesn't arrive due to ship wreck no upgrade is available
-            if delivery:
-                upgrade = self.upgrades.choose_upgrade()
-                self.upgrades.apply_upgrade(upgrade=upgrade, resources=self.resources)
-
-            # Advance Night
-            self.advance_night(msg)
-
-            # Pause for player confirmation before continuing
-            input("")
-            subprocess.run(clear_command, shell=True)
 
             # End Game - Win
             # Player completed 30 nights within hitting a failure condition
