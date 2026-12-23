@@ -6,6 +6,8 @@ from enum import Enum
 
 from config import *
 from event import Event, EventType, EventManager
+from high_scores import HighScoreManager
+from keeper_log import KeeperLog
 from resource_manager import ResourceManager
 from stat_manager import StatManager
 from upgrades import Upgrade, UpgradeManager
@@ -14,6 +16,10 @@ class Weather(Enum):
     CLEAR = "clear"
     CLOUDY = "cloudy"
     STORMY = "stormy"
+
+class LightDirection(Enum):
+    NORTH = "north rocks"
+    SOUTH = "south channel"
         
 class LighthouseGame:
     def __init__(self):
@@ -22,9 +28,19 @@ class LighthouseGame:
         self.event_manager  = EventManager()
         self.upgrades       = UpgradeManager()
 
+        self.north_ships = 0
+        self.south_ships = 0
+
         self.weather            = self.generate_weather()
         self.ships_approaching  = self.generate_number_of_ships()
         self.ship_wreck_risk    = self.calculate_wreck_risk()
+
+        self.light_direction = LightDirection.NORTH
+
+        self.ships_signaled = False
+
+        self.keeper_log = KeeperLog()
+        self.high_score_manager = HighScoreManager()
 
     # ------------------------------ Private Helpers ----------------------------- #
     def _night_in_range(self, low: int, high: int) -> bool:
@@ -69,6 +85,11 @@ class LighthouseGame:
         print(line)
         print("GAME OVER!")
 
+    # ------------------------------ Save High Score ----------------------------- #
+    def save_high_score(self):
+        """ Save the completed run to the leaderboard """
+        self.high_score_manager.add_score(stats=self.stats, upgrades=self.upgrades.upgrades)
+
 
     # ---------------------------------------------------------------------------- #
     # -------------------------------- Generators -------------------------------- #
@@ -90,9 +111,16 @@ class LighthouseGame:
 
         # Number of potential ships is determined by weather - fewer ships in stormy weather
         match self.weather:
-            case Weather.CLEAR: return random.randint(2, 4)
-            case Weather.CLOUDY: return random.randint(1, 3)
-            case Weather.STORMY: return random.randint(1, 2)
+            case Weather.CLEAR: ships_approaching = random.randint(2, 4)
+            case Weather.CLOUDY: ships_approaching = random.randint(1, 3)
+            case Weather.STORMY: ships_approaching = random.randint(1, 2)
+
+        for _ in range(ships_approaching):
+            match random.random() < 0.5:
+                case True: self.north_ships += 1
+                case False: self.south_ships += 1
+
+        return ships_approaching
 
 
     # ---------------------------------------------------------------------------- #
@@ -123,9 +151,26 @@ class LighthouseGame:
 
     # --------------------------------- Run Night -------------------------------- #
     def run_night(self):
-        """ Iterates through each approaching ship and determines pass or wreck """
-        for _ in range(self.ships_approaching):
-            match random.random() < self.ship_wreck_risk:
+        """ Process ships based on which coastline sector is illuminated """
+
+        # determine risk for each sector
+        north_risk = self.ship_wreck_risk
+        south_risk = self.ship_wreck_risk
+
+        if not self.ships_signaled:
+            match self.light_direction:
+                case LightDirection.NORTH: south_risk *= 2
+                case LightDirection.SOUTH: north_risk *= 2
+
+        # Process North Ships
+        for _ in range(self.north_ships):
+            match random.random() < north_risk:
+                case True: self.stats.ship_wrecked()
+                case False: self.stats.ship_saved()
+
+        # Process South Ships
+        for _ in range(self.south_ships):
+            match random.random() < south_risk:
                 case True: self.stats.ship_wrecked()
                 case False: self.stats.ship_saved()
 
@@ -135,6 +180,10 @@ class LighthouseGame:
 
         # Nightly Stat Changes
         self.stats.advance_night(msg)
+
+        self.ships_signaled = False
+        self.north_ships = 0
+        self.south_ships = 0
 
         # Generate New Weather, Number of Approaching Ships, and Ship Wreck Risk
         self.weather = self.generate_weather()
@@ -148,6 +197,7 @@ class LighthouseGame:
             self.event_manager.generate_event(event_type)
             self.apply_event()
 
+        
     # ------------------------------- Delivery Boat ------------------------------ #
     def delivery_boat(self) -> tuple[bool, str]:
         """ Delivery boat delivers oil every 10 nights """
@@ -164,6 +214,15 @@ class LighthouseGame:
     # ---------------------------------------------------------------------------- #
     # ------------------------------ Player Actions ------------------------------ #
     # ---------------------------------------------------------------------------- #
+
+    # -------------------------- Change Light Direction -------------------------- #
+    def change_light_direction(self) -> str:
+        """ Change where the light is pointed """
+        match self.light_direction:
+            case LightDirection.NORTH: self.light_direction = LightDirection.SOUTH
+            case LightDirection.SOUTH: self.light_direction = LightDirection.NORTH
+
+        return f"Light is now facing {self.light_direction.value.title()}"
 
     # -------------------------------- Bright Lamp ------------------------------- #
     def bright_lamp(self) -> tuple[bool, str]:
@@ -237,6 +296,7 @@ class LighthouseGame:
 
         # Adjust Ship Wreck Risk
         self.ship_wreck_risk *= SIGNAL_SHIPS_RISK_MULTIPLIER
+        self.ships_signaled = True
         return True, "You signaled the ships."
 
     # ---------------------------------------------------------------------------- #
@@ -369,7 +429,12 @@ class LighthouseGame:
     
         print(f"\nNight: {self.stats.night}/30")
         print("Weather:", self.weather.value.title())
+
+        print("\n" + "-" * border_length)
         print("Ships Approaching:", self.ships_approaching)
+        print("Ships Approaching From North:", self.north_ships)
+        print("Ships Approaching From South:", self.south_ships)
+        print("Light Direction:", self.light_direction.value.title())
     
         print("\n" + "-" * border_length)
         print("Oil:", self.resources.oil)
@@ -400,11 +465,13 @@ class LighthouseGame:
             while True:
                 # Display Menu
                 print("\nWhat will you do tonight?")
+                print("Light Direction:", self.light_direction.value.title())
 
                 print("\n1. Bright Lamp")
                 print("2. Normal Watch")
                 print("3. Dim Light and Rest")
                 print("4. Signal Ships")
+                print("5. Change Light Direction")
                 print("0. Quit")
 
                 # Collect and Run Choice
@@ -429,25 +496,31 @@ class LighthouseGame:
                     case "4":
                         if not self._successful_action(self.signal_ships): continue
 
+                    # Change Light Direction
+                    case "5":
+                        print(self.change_light_direction())
+                        continue
+
                     # Invalid
                     case _:
                         print("\nInvalid Selection.")
                         continue
 
-                # Losing Condition - Fatigue hits 100
-                if self.too_tired():
-                    self.game_over("You collapsed from fatigue.")
-                    break
-
-                # Losing Condition - Run Out of Oil
-                if self.out_of_oil():
-                    self.game_over("You have run out of oil and the lamp has gone out.")
-                    break
-
                 # Loops through each ship generating a random roll between 0 and 1
                 # Compares it to ship wreck risk and updates ships saved or ships wrecked
                 self.run_night()
                 delivery, msg = self.delivery_boat()
+
+                # Add the nightly log to the keeper log
+                # Display the log
+                log = self.keeper_log.generate_entry(self.weather, self.stats.ships_saved_tonight, self.stats.ships_wrecked_tonight, self.event_manager.event)
+                self.keeper_log.add_entry(self.stats.night, log)
+
+                print("\n" + "-"* 20)
+                print("Keepers Log".center(20))
+                print("-" * 20)
+                print(log)
+
 
                 # If a delivery ship arrives player can select an upgrade
                 # Upgrades are free but limited to 2 maximum per game
@@ -469,12 +542,31 @@ class LighthouseGame:
             # Player Quit
             if choice == "0": 
                 break
+
+            # Losing Condition - Fatigue hits 100
+            if self.too_tired():
+                self.game_over("You collapsed from fatigue.")
+                self.save_high_score()
+                self.high_score_manager.display_scores()
+                break
+
+            # Losing Condition - Run Out of Oil
+            if self.out_of_oil():
+                self.game_over("You have run out of oil and the lamp has gone out.")
+                self.save_high_score()
+                self.high_score_manager.display_scores()
+                break
             
             # Player completed 30 nights within hitting a failure condition
             if self.night_limit_reached():
                 self.stats.calculate_final_score()
                 self.stats.display_final_stats()
+                self.save_high_score()
+                self.high_score_manager.display_scores()
                 break
+
+        self.keeper_log.save()
+        print("\nYour keeper's log has been saved.")
 
 if __name__ == "__main__":
     LighthouseGame().run()

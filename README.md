@@ -7,11 +7,14 @@ A Python terminal-based survival simulation where you take on the role of a ligh
 - **Dynamic Weather:** Clear, cloudy, and stormy conditions influence ship traffic and shipwreck risk.
 - **Resource Management:** Manage oil and fatigue throughout the 30-night shift.
 - **Player Actions:** Choose how to operate the lighthouse each night.
+- **Coastline Sectors:** Manage lighthouse coverage between North Rocks and South Channel.
 - **Random Events:** Passive and choice-based events create unexpected challenges and opportunities.
 - **Ship Tracking:** Track ships saved and wrecked, both nightly and over the entire shift.
 - **Sailor Rescues:** Rescue stranded sailors and earn additional points.
 - **Delivery Boat:** Receive additional oil every 10 nights if no ships were wrecked that night.
 - **Supply Boat Upgrades:** Choose an upgrade after each successful delivery to improve your chances of survival.
+- **Keeper's Log:** Generate atmospheric journal entries throughout the shift and save them to a text file.
+- **High Scores:** Maintain a leaderboard of the five highest-scoring runs.
 - **Scoring System:** Your final score rewards ships saved and sailors rescued while penalizing shipwrecks.
 
 ## Gameplay
@@ -44,6 +47,19 @@ Weather determines the base shipwreck risk and the number of ships approaching e
 Storms become more likely as the 30-night shift progresses.
 
 If fatigue exceeds 70, shipwreck risk is multiplied by 1.5.
+
+### Coastline Sectors
+
+Ships approach from two coastline sectors:
+
+- **North Rocks**
+- **South Channel**
+
+The lighthouse illuminates one sector at a time. Ships approaching from the illuminated sector face normal wreck risk, while ships approaching from the unilluminated sector face double the risk.
+
+You can change the light direction without consuming your nightly action.
+
+Using **Signal Ships** reduces wreck risk for both sectors for that night.
 
 ### Random Events
 
@@ -94,6 +110,34 @@ A delivery boat attempts to reach the lighthouse every 10 nights.
 
 Each upgrade can only be selected once per run.
 
+### Keeper's Log
+
+Throughout the shift, the lighthouse keeper records nightly journal entries.
+
+Entries are generated based on the night's weather, events, and outcome, providing an atmospheric record of the keeper's experience.
+
+At the end of the run, the journal is saved to:
+
+`keeper_log.txt`
+
+### High Scores
+
+Completed and failed runs are recorded in a persistent leaderboard.
+
+Each entry stores:
+
+- Date
+- Final score
+- Ships saved
+- Ships wrecked
+- Upgrades earned
+
+The leaderboard retains the five highest-scoring runs and is displayed after victory or defeat.
+
+High scores are saved to:
+
+`high_scores.json`
+
 ## Winning and Losing
 
 **Victory:** Survive all 30 nights.
@@ -101,6 +145,8 @@ Each upgrade can only be selected once per run.
 **Game Over:**
 - Fatigue reaches 100.
 - Oil reaches 0.
+
+Manually quitting ends the current run without recording a high score.
 
 ## Final Score
 
@@ -122,11 +168,15 @@ The game uses separate managers to organize its core responsibilities.
 | `resource_manager.py` | Oil and fatigue management. |
 | `stat_manager.py` | Night progression, ship statistics, and scoring. |
 | `upgrades.py` | Upgrade definitions, selection, and application. |
+| `keeper_log.py` | Generates and saves nightly journal entries. |
+| `high_scores.py` | Loads, records, sorts, and displays high scores. |
 | `test_lighthouse.py` | Unit tests. |
+| `test_sectors.py` | Coastline sector tests. |
 
 ## Installation
 
 ### Requirements
+
 - Python 3.10 or newer
 - No external dependencies required
 
@@ -143,4 +193,3 @@ Run the unit tests with:
 ```bash
 python -m unittest -v
 ```
-
