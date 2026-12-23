@@ -20,7 +20,7 @@ class KeeperLog:
             ]
         elif ships_saved > 0:
             outcome = [
-                "Every vessel passed safely tongight. For now, the light has done its duty.",
+                "Every vessel passed safely tonight. For now, the light has done its duty.",
                 "The ships made it through. A quiet satisfaction settles over the tower.",
                 "The coastline remains merciful tonight. All lights disappeared safely beyond the horizon."
             ]
